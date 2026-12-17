@@ -5,9 +5,16 @@
 let print_result (r : BST.Spec_qcheck.test_result) =
   let status = if r.passed then "passed" else "failed" in
   let elapsed_us = int_of_float (r.elapsed_s *. 1_000_000.) in
+  (* The counterexample is exactly one case in bst-sampler's format, so
+     the `test` runner (bst-replay) can read it back. *)
+  let counterexample =
+    match r.counterexample with
+    | None -> ""
+    | Some cex -> Printf.sprintf ",\"counterexample\":\"%s\"" (String.escaped cex)
+  in
   Printf.printf
-    "{\"status\":\"%s\",\"tests\":%d,\"discards\":%d,\"time\":\"%dus\"}\n"
-    status r.generated r.discards elapsed_us;
+    "{\"status\":\"%s\",\"tests\":%d,\"discards\":%d,\"time\":\"%dus\"%s}\n"
+    status r.generated r.discards elapsed_us counterexample;
   flush stdout
 
 let run
