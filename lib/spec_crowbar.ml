@@ -77,7 +77,7 @@ let prop_C_UnionModel gen =
       guard (is_bst t);
       guard (is_bst t');
       check
-        (to_list (union t t') = List.sort_uniq compare (to_list t @ to_list t')))
+        (to_list (union t t') = List.sort compare (l_union (to_list t) (to_list t'))))
 
 let prop_C_InsertInsert gen =
   add_test ~name:"C_InsertInsert" [ gen; int; int; int; int ]
@@ -104,7 +104,7 @@ let prop_C_DeleteUnion gen =
   add_test ~name:"C_DeleteUnion" [ gen; gen; int ] (fun t t' k ->
       guard (is_bst t);
       guard (is_bst t');
-      check (delete k (union t t') === union (delete k t) t'))
+      check (delete k (union t t') === union (delete k t) (delete k t')))
 
 let prop_C_DeleteInsert gen =
   add_test ~name:"Q_DeleteInsert" [ gen; int; int; int ] (fun t k k' v ->
