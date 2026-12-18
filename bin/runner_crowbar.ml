@@ -18,8 +18,16 @@ let run prop gen =
             int_of_float ((Unix.gettimeofday () -. s) *. 1_000_000.)
         | _ -> 0
       in
+      (* The counterexample is exactly one case in bst-sampler's format,
+         so the `test` runner (bst-replay) can read it back. *)
+      let counterexample =
+        match !counterexample with
+        | None -> ""
+        | Some cex ->
+            Printf.sprintf ",\"counterexample\":\"%s\"" (String.escaped cex)
+      in
       Printf.printf
-        "{\"status\":\"%s\",\"tests\":%d,\"discards\":%d,\"time\":\"%dus\"}\n"
-        status !generated !discards elapsed_us;
+        "{\"status\":\"%s\",\"tests\":%d,\"discards\":%d,\"time\":\"%dus\"%s}\n"
+        status !generated !discards elapsed_us counterexample;
       flush stdout;
       exit 0)

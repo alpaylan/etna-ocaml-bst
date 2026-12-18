@@ -77,10 +77,19 @@ let main property strategy seed =
         ~gen: (qcheck_generator generator)
         ~seed
   | "crowbar" ->
-      (* have to do this because crowbar reads command lines args *)
-      Random.self_init ();
+      (* have to do this because crowbar reads command lines args: rewrite
+         argv in place to exactly crowbar's own options. In quickcheck
+         mode (no input file) --seed is the PRNG seed of the run, so
+         etna's ${seed} reproduces the trial: the same tests count and
+         the same counterexample. Any slots past the two options (a
+         --seed given as two tokens) are padded with --verbose, which
+         quickcheck mode ignores. Without --seed, the cmdliner default
+         is a random seed, as before. *)
       Sys.argv.(1) <- Printf.sprintf "--repeat=%d" max_int;
-      Sys.argv.(2) <- Printf.sprintf "--seed=%d" (Random.int 1000000);
+      Sys.argv.(2) <- Printf.sprintf "--seed=%d" seed;
+      for i = 3 to Array.length Sys.argv - 1 do
+        Sys.argv.(i) <- "--verbose"
+      done;
       Runner_crowbar.run
         (crowbar_property property)
         (crowbar_generator generator)

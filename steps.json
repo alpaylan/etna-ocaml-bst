@@ -52,7 +52,9 @@
             "bst",
             "--",
             "--property=${property}",
-            "--strategy=${strategy}"
+            "--strategy=${strategy}",
+            "--seed",
+            "${seed}"
           ]
         }
       }
@@ -72,6 +74,24 @@
             "--property=${property}",
             "--strategy=${strategy}",
             "--count=${tests}"
+          ]
+        }
+      }
+    ],
+    "test": [
+      {
+        "Command": {
+          "run_at": "${workload_path}",
+          "command": "opam",
+          "args": [
+            "exec",
+            "--",
+            "dune",
+            "exec",
+            "bst-replay",
+            "--",
+            "${inputs}",
+            "${property}"
           ]
         }
       }

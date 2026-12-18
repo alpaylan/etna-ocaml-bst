@@ -1,4 +1,4 @@
 (executables
- (public_names bst bst-sampler)
- (names main main_sampler)
+ (public_names bst bst-sampler bst-replay)
+ (names main main_sampler main_replay)
  (libraries BST cmdliner unix qcheck-core threads))
